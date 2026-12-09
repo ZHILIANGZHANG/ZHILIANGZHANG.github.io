@@ -1,3 +1,3 @@
 # ZHILIANGZHANG.github.io
 
-#https://zhiliangzhang.github.io/ZHILIANGZHANG/
+https://zhiliangzhang.github.io/
