@@ -351,6 +351,49 @@
     .pub-links a { color: var(--soft); }
     .pub-links a:hover { color: var(--accent); }
 
+    /* Writing */
+    .writing-list { list-style: none; }
+    .writing-list li {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 20px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line-soft);
+      align-items: baseline;
+    }
+    .writing-list li:last-child { border-bottom: 0; }
+    .writing-link {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .writing-link:hover { color: var(--accent); }
+    .writing-sub {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .writing-arrow {
+      color: var(--muted);
+      font: 400 13px 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+      transition: transform .18s ease, color .18s ease;
+    }
+    .writing-link:hover .writing-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+    .writing-empty {
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
     /* Education & Experience */
     .exp-list li {
       display: grid;
@@ -441,10 +484,10 @@
       .portrait { width: 152px; height: 178px; margin-top: 0; }
       .research-grid { grid-template-columns: 1fr; gap: 22px; }
       .nav-links { gap: 18px; }
-      .nav-links li:nth-child(n+5) { display: none; }
+      .nav-links li:nth-child(n+6) { display: none; }
       .pub-list li, .exp-list li, .awards-list li { grid-template-columns: 1fr; gap: 6px; }
       .when { text-align: left; }
-      .news-list li { grid-template-columns: 1fr; gap: 4px; }
+      .news-list li, .writing-list li { grid-template-columns: 1fr; gap: 4px; }
     }
     @media (max-width: 560px) {
       .container { padding: 0 18px; }
@@ -464,9 +507,144 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+
+    /* Intro splash */
+    .intro { display: none; }
+    html.has-intro body { overflow: hidden; }
+    html.has-intro .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity .85s cubic-bezier(.22, 1, .36, 1), visibility .85s cubic-bezier(.22, 1, .36, 1);
+    }
+    html.has-intro .intro.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-inner {
+      max-width: 640px;
+      transition: transform .85s cubic-bezier(.22, 1, .36, 1), opacity .6s ease;
+    }
+    html.has-intro .intro.is-leaving .intro-inner {
+      transform: translateY(-10px);
+      opacity: 0;
+    }
+    .intro-line {
+      display: block;
+      font-size: clamp(21px, 3vw, 29px);
+      line-height: 1.5;
+      letter-spacing: -.018em;
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(4px);
+      animation: intro-reveal .95s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+    .intro-line-1 {
+      font-weight: 300;
+      color: var(--soft);
+      animation-delay: .15s;
+    }
+    .intro-line-2 {
+      font-weight: 500;
+      color: var(--ink);
+      margin-top: 4px;
+      animation-delay: .78s;
+    }
+    .intro-line-2 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .intro-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--line);
+      margin: 28px auto 0;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: intro-fade .5s ease .35s forwards;
+    }
+    .intro-rule::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: intro-progress 2.45s cubic-bezier(.25, .1, .25, 1) .35s forwards;
+    }
+    .intro-hint {
+      position: absolute;
+      bottom: 34px;
+      font: 400 11px 'JetBrains Mono', monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: intro-fade .6s ease 1.25s forwards;
+    }
+    html.has-intro main,
+    html.has-intro .topnav {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .75s cubic-bezier(.22, 1, .36, 1) .12s, transform .75s cubic-bezier(.22, 1, .36, 1) .12s;
+    }
+    html.intro-done main,
+    html.intro-done .topnav {
+      opacity: 1;
+      transform: none;
+    }
+    .replay-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      margin-left: 10px;
+      font: inherit;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .18s ease;
+    }
+    .replay-btn:hover { color: var(--accent); }
+    @keyframes intro-reveal {
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes intro-fade {
+      to { opacity: .75; }
+    }
+    @keyframes intro-progress {
+      to { transform: scaleX(1); }
+    }
   </style>
+  <script>
+    (function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var force = /(?:^|[?&])intro=1(?:&|$)/.test(window.location.search);
+      var seen = false;
+      try { seen = sessionStorage.getItem('zc_intro_seen') === '1'; } catch (e) {}
+      if (!reduce && (force || !seen)) {
+        document.documentElement.classList.add('has-intro');
+      }
+    })();
+  </script>
 </head>
 <body>
+<div class="intro" id="intro" role="dialog" aria-label="Welcome">
+  <div class="intro-inner">
+    <span class="intro-line intro-line-1">In an age of anxiety and disruption,</span>
+    <span class="intro-line intro-line-2">let’s <em>slow down</em> a little.</span>
+    <div class="intro-rule" aria-hidden="true"></div>
+  </div>
+  <span class="intro-hint" aria-hidden="true">Click anywhere to enter</span>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 
 <nav class="topnav" aria-label="Primary">
@@ -477,7 +655,7 @@
       <li><a href="#research">Research</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#publications">Publications</a></li>
-      <li><a href="#cv">CV</a></li>
+      <li><a href="#writing">Writing</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -594,8 +772,24 @@
       </ul>
     </section>
 
+    <section id="writing" aria-labelledby="writing-title">
+      <h2 class="sec-title" id="writing-title"><span class="num">05</span> Writing</h2>
+      <p class="writing-empty">Occasional notes and reflections on AI research, learning, and building — coming soon.</p>
+      <!-- 发布第一篇文章时，删掉上面的 .writing-empty 并取消下面注释：
+      <ul class="writing-list">
+        <li>
+          <time class="date" datetime="2026-12">Dec 2026</time>
+          <a class="writing-link" href="writing/first-post.html">
+            <span>Article Title<span class="writing-sub">Optional one-line summary.</span></span>
+            <span class="writing-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+      -->
+    </section>
+
     <section id="cv" aria-labelledby="cv-title">
-      <h2 class="sec-title" id="cv-title"><span class="num">05</span> Education &amp; Experience</h2>
+      <h2 class="sec-title" id="cv-title"><span class="num">06</span> Education &amp; Experience</h2>
       <ul class="exp-list">
         <li>
           <div>
@@ -629,7 +823,7 @@
     </section>
 
     <section id="awards" aria-labelledby="awards-title">
-      <h2 class="sec-title" id="awards-title"><span class="num">06</span> Honors &amp; Awards</h2>
+      <h2 class="sec-title" id="awards-title"><span class="num">07</span> Honors &amp; Awards</h2>
       <ul class="awards-list">
         <li><span><b>Postgraduate Scholarship (PGS)</b> — Full scholarship from HKUST(GZ).</span><span class="when">2026–28</span></li>
         <li><span><b>Undergraduate Scholarship</b> — Jilin University.</span><span class="when">2022–25</span></li>
@@ -637,7 +831,7 @@
     </section>
 
     <section id="contact" class="contact" aria-labelledby="contact-title">
-      <h2 class="sec-title" id="contact-title"><span class="num">07</span> Contact</h2>
+      <h2 class="sec-title" id="contact-title"><span class="num">08</span> Contact</h2>
       <p>I am happy to discuss research, collaboration, and opportunities in multimodal intelligence.</p>
       <div class="contact-links">
         <a href="mailto:ChengZhang0525@gmail.com">ChengZhang0525@gmail.com</a>
@@ -649,10 +843,72 @@
     <footer>
       <div class="row">
         <span>© 2026 Zhang Cheng</span>
-        <span class="mono">Last updated: Nov 2026</span>
+        <span class="mono">Last updated: Dec 2026<button class="replay-btn" id="replay-intro" type="button" aria-label="Replay intro animation">· Replay intro</button></span>
       </div>
     </footer>
   </div>
 </main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var intro = document.getElementById('intro');
+    var timer = null;
+
+    function finish() {
+      if (!intro || intro.classList.contains('is-leaving')) return;
+      clearTimeout(timer);
+      intro.classList.add('is-leaving');
+      root.classList.add('intro-done');
+      try { sessionStorage.setItem('zc_intro_seen', '1'); } catch (e) {}
+      setTimeout(function () {
+        root.classList.remove('has-intro', 'intro-done');
+        intro.classList.remove('is-leaving');
+      }, 900);
+    }
+
+    function start() {
+      if (!intro) return;
+      clearTimeout(timer);
+      root.classList.remove('intro-done');
+      intro.classList.remove('is-leaving');
+      // Restart CSS animations cleanly when replayed
+      var inner = intro.querySelector('.intro-inner');
+      var hint = intro.querySelector('.intro-hint');
+      if (inner) {
+        var clone = inner.cloneNode(true);
+        inner.parentNode.replaceChild(clone, inner);
+      }
+      if (hint) {
+        var hclone = hint.cloneNode(true);
+        hint.parentNode.replaceChild(hclone, hint);
+      }
+      root.classList.add('has-intro');
+      timer = setTimeout(finish, 2900);
+    }
+
+    if (root.classList.contains('has-intro')) {
+      timer = setTimeout(finish, 2900);
+    }
+
+    if (intro) {
+      intro.addEventListener('click', finish);
+      intro.addEventListener('wheel', finish, { passive: true });
+      intro.addEventListener('touchstart', finish, { passive: true });
+    }
+    window.addEventListener('keydown', function (e) {
+      if (root.classList.contains('has-intro') && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        finish();
+      }
+    });
+
+    var replay = document.getElementById('replay-intro');
+    if (replay) {
+      replay.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        start();
+      });
+    }
+  })();
+</script>
 </body>
 </html>
