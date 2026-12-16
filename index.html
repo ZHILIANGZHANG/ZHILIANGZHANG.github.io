@@ -580,7 +580,7 @@
       background: var(--accent);
       transform-origin: left center;
       transform: scaleX(0);
-      animation: intro-progress 2.45s cubic-bezier(.25, .1, .25, 1) .35s forwards;
+      animation: intro-progress 4.15s cubic-bezier(.25, .1, .25, 1) .35s forwards;
     }
     .intro-hint {
       position: absolute;
@@ -883,11 +883,11 @@
         hint.parentNode.replaceChild(hclone, hint);
       }
       root.classList.add('has-intro');
-      timer = setTimeout(finish, 2900);
+      timer = setTimeout(finish, 4600);
     }
 
     if (root.classList.contains('has-intro')) {
-      timer = setTimeout(finish, 2900);
+      timer = setTimeout(finish, 4600);
     }
 
     if (intro) {
