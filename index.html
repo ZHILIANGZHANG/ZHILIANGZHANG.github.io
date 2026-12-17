@@ -522,7 +522,6 @@
       justify-content: center;
       padding: 32px;
       text-align: center;
-      cursor: pointer;
       transition: opacity .85s cubic-bezier(.22, 1, .36, 1), visibility .85s cubic-bezier(.22, 1, .36, 1);
     }
     html.has-intro .intro.is-leaving {
@@ -563,34 +562,41 @@
       font-style: normal;
       color: var(--accent);
     }
-    .intro-rule {
-      width: 48px;
-      height: 1px;
-      background: var(--line);
-      margin: 28px auto 0;
-      position: relative;
-      overflow: hidden;
-      opacity: 0;
-      animation: intro-fade .5s ease .35s forwards;
-    }
-    .intro-rule::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--accent);
-      transform-origin: left center;
-      transform: scaleX(0);
-      animation: intro-progress 4.15s cubic-bezier(.25, .1, .25, 1) .35s forwards;
-    }
-    .intro-hint {
-      position: absolute;
-      bottom: 34px;
-      font: 400 11px 'JetBrains Mono', monospace;
+    .intro-enter {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 36px;
+      padding: 10px 22px;
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      color: var(--soft);
+      font: 400 12.5px 'JetBrains Mono', monospace;
       letter-spacing: .12em;
       text-transform: uppercase;
-      color: var(--muted);
+      cursor: pointer;
       opacity: 0;
-      animation: intro-fade .6s ease 1.25s forwards;
+      transform: translateY(10px);
+      animation: intro-reveal .85s cubic-bezier(.22, 1, .36, 1) 1.35s forwards;
+      transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+    }
+    .intro-enter:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .intro-enter:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .intro-enter svg {
+      width: 15px;
+      height: 15px;
+      transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+    }
+    .intro-enter:hover svg {
+      transform: translateX(4px);
     }
     html.has-intro main,
     html.has-intro .topnav {
@@ -617,12 +623,6 @@
     @keyframes intro-reveal {
       to { opacity: 1; transform: translateY(0); filter: blur(0); }
     }
-    @keyframes intro-fade {
-      to { opacity: .75; }
-    }
-    @keyframes intro-progress {
-      to { transform: scaleX(1); }
-    }
   </style>
   <script>
     (function () {
@@ -637,13 +637,17 @@
   </script>
 </head>
 <body>
-<div class="intro" id="intro" role="dialog" aria-label="Welcome">
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Welcome">
   <div class="intro-inner">
     <span class="intro-line intro-line-1">In an age of anxiety and disruption,</span>
     <span class="intro-line intro-line-2">let’s <em>slow down</em> a little.</span>
-    <div class="intro-rule" aria-hidden="true"></div>
+    <button class="intro-enter" id="intro-enter" type="button">
+      <span>Enter</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/>
+      </svg>
+    </button>
   </div>
-  <span class="intro-hint" aria-hidden="true">Click anywhere to enter</span>
 </div>
 <a class="skip" href="#main">Skip to content</a>
 
@@ -852,11 +856,9 @@
   (function () {
     var root = document.documentElement;
     var intro = document.getElementById('intro');
-    var timer = null;
 
     function finish() {
       if (!intro || intro.classList.contains('is-leaving')) return;
-      clearTimeout(timer);
       intro.classList.add('is-leaving');
       root.classList.add('intro-done');
       try { sessionStorage.setItem('zc_intro_seen', '1'); } catch (e) {}
@@ -866,37 +868,29 @@
       }, 900);
     }
 
+    function bindEnter() {
+      var btn = document.getElementById('intro-enter');
+      if (btn) btn.addEventListener('click', finish);
+    }
+
     function start() {
       if (!intro) return;
-      clearTimeout(timer);
       root.classList.remove('intro-done');
       intro.classList.remove('is-leaving');
-      // Restart CSS animations cleanly when replayed
       var inner = intro.querySelector('.intro-inner');
-      var hint = intro.querySelector('.intro-hint');
       if (inner) {
         var clone = inner.cloneNode(true);
         inner.parentNode.replaceChild(clone, inner);
       }
-      if (hint) {
-        var hclone = hint.cloneNode(true);
-        hint.parentNode.replaceChild(hclone, hint);
-      }
+      bindEnter();
       root.classList.add('has-intro');
-      timer = setTimeout(finish, 4600);
     }
 
-    if (root.classList.contains('has-intro')) {
-      timer = setTimeout(finish, 4600);
-    }
+    bindEnter();
 
-    if (intro) {
-      intro.addEventListener('click', finish);
-      intro.addEventListener('wheel', finish, { passive: true });
-      intro.addEventListener('touchstart', finish, { passive: true });
-    }
     window.addEventListener('keydown', function (e) {
       if (root.classList.contains('has-intro') && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
         finish();
       }
     });
