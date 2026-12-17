@@ -566,29 +566,27 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      margin-top: 36px;
-      padding: 10px 22px;
+      margin-top: 38px;
+      padding: 6px 4px;
       background: transparent;
-      border: 1px solid var(--line);
-      border-radius: 3px;
-      color: var(--soft);
+      border: 0;
+      color: var(--muted);
       font: 400 12.5px 'JetBrains Mono', monospace;
-      letter-spacing: .12em;
+      letter-spacing: .14em;
       text-transform: uppercase;
       cursor: pointer;
       opacity: 0;
-      transform: translateY(10px);
-      animation: intro-reveal .85s cubic-bezier(.22, 1, .36, 1) 1.35s forwards;
-      transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+      visibility: hidden;
+      transform: translateY(8px);
+      animation: intro-btn-reveal .9s cubic-bezier(.22, 1, .36, 1) 4s forwards;
+      transition: color .22s ease;
     }
     .intro-enter:hover {
       color: var(--accent);
-      border-color: var(--accent);
-      background: var(--accent-soft);
     }
     .intro-enter:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      outline-offset: 4px;
     }
     .intro-enter svg {
       width: 15px;
@@ -622,6 +620,10 @@
     .replay-btn:hover { color: var(--accent); }
     @keyframes intro-reveal {
       to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes intro-btn-reveal {
+      0% { opacity: 0; visibility: visible; transform: translateY(8px); }
+      100% { opacity: 1; visibility: visible; transform: translateY(0); }
     }
   </style>
   <script>
